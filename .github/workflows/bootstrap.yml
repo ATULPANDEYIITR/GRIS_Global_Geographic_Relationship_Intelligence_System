@@ -36,7 +36,6 @@ jobs:
           tar -xzf .bootstrap/package.tar.gz -C .
           rm -f .bootstrap/*
           rmdir .bootstrap
-          rm -f .github/workflows/ci.yml
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
