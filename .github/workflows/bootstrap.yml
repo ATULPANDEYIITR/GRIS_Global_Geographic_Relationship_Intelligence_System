@@ -14,6 +14,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Configure Git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Preserve the original state
         env:
           ORIGINAL_SHA: e46a4de0b6d363e463aa7177323837473405903b
@@ -46,10 +50,10 @@ jobs:
           cmake --build build --parallel 2
           ctest --test-dir build --output-on-failure
           git diff --check
-      - name: Commit and publish the complete product
+      - name: Synchronize with current main and publish the product
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --mixed origin/main
           git add -A
           git diff --cached --check
           git commit -m "feat: build geographic relationship intelligence workspace"
