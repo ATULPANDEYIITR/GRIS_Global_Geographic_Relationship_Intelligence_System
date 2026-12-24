@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="A private, local-first workspace for geographic entities and their relationships.">
+  <title>GRIS | Geographic Relationship Intelligence</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#overview" aria-label="GRIS home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>GRIS</strong><small>GEOGRAPHIC INTELLIGENCE</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview" aria-label="Overview" title="Overview"><span class="nav-icon">◈</span><span>Overview</span></button>
+        <button class="nav-item" data-view="locations" aria-label="Locations" title="Locations"><span class="nav-icon">◎</span><span>Locations</span><span class="nav-count" id="nav-location-count">0</span></button>
+        <button class="nav-item" data-view="relationships" aria-label="Relationships" title="Relationships"><span class="nav-icon">⌘</span><span>Relationships</span><span class="nav-count" id="nav-relation-count">0</span></button>
+        <button class="nav-item" data-view="insights" aria-label="Insights" title="Insights"><span class="nav-icon">◌</span><span>Insights</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><span class="privacy-dot"></span><div><strong>Private workspace</strong><small>Data stays on this machine</small></div></div>
+        <div class="sidebar-footer"><span>GRIS <span id="app-version">1.0.0</span></span><span class="status-inline"><i></i> LOCAL</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-actions">
+          <label class="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Search locations, tags…" aria-label="Search locations and tags"><kbd>/</kbd></label>
+          <button class="button button-quiet" id="import-button" type="button">Import</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+          <button class="button button-primary" id="add-location-button" type="button"><span aria-hidden="true">＋</span> Add location</button>
+        </div>
+      </header>
+
+      <section class="page-view active" id="view-overview" aria-labelledby="page-title">
+        <div class="page-heading">
+          <div><div class="eyebrow">GEOSPATIAL OPERATIONS / OVERVIEW</div><h1 id="page-title">Geographic relationship intelligence</h1><p class="page-subtitle">Map the places that matter. Understand how they connect.</p></div>
+          <div class="heading-actions"><span class="updated-label" id="last-updated">Workspace ready</span><button class="button button-outline" id="load-demo-button" type="button">Explore sample data <span aria-hidden="true">↗</span></button></div>
+        </div>
+
+        <div class="metric-grid" aria-label="Workspace summary">
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">LOCATIONS</span><span class="metric-icon teal">◎</span></div><div class="metric-value" id="metric-locations">0</div><div class="metric-foot"><span class="metric-caption">Geographic entities</span><span class="metric-trend">LIVE</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">RELATIONSHIPS</span><span class="metric-icon violet">⌘</span></div><div class="metric-value" id="metric-relationships">0</div><div class="metric-foot"><span class="metric-caption">Recorded connections</span><span class="metric-trend">LIVE</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">CONNECTED GROUPS</span><span class="metric-icon amber">◉</span></div><div class="metric-value" id="metric-components">0</div><div class="metric-foot"><span class="metric-caption">Network components</span><span class="metric-caption">Undirected reachability</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-label">AVERAGE DEGREE</span><span class="metric-icon blue">⌁</span></div><div class="metric-value" id="metric-degree">0.00</div><div class="metric-foot"><span class="metric-caption">Connections per location</span><span class="metric-caption" id="metric-density">0% density</span></div></article>
+        </div>
+
+        <div class="content-grid overview-grid">
+          <section class="panel map-panel">
+            <div class="panel-heading"><div><div class="eyebrow">SPATIAL OVERVIEW</div><h2>Global footprint</h2></div><span class="panel-badge"><i></i> LIVE MAP</span></div>
+            <div class="map-wrap">
+              <svg id="world-map" class="world-map" viewBox="0 0 960 430" role="img" aria-label="Schematic equirectangular map showing workspace locations and relationships">
+                <defs><pattern id="map-grid" width="80" height="43" patternUnits="userSpaceOnUse"><path d="M 80 0 L 0 0 0 43" fill="none" stroke="#253844" stroke-width="1" stroke-dasharray="2 5"/></pattern><linearGradient id="land-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#203640"/><stop offset="1" stop-color="#172a34"/></linearGradient></defs>
+                <rect width="960" height="430" fill="url(#map-grid)"/>
+                <g class="map-land" fill="url(#land-fill)" stroke="#35505b" stroke-width="1.2">
+                  <path d="M76 83 111 53 160 43 192 62 224 65 251 89 235 116 212 126 204 151 177 165 168 197 145 212 133 245 111 232 106 208 85 190 72 155 56 131Z"/>
+                  <path d="M222 222 250 229 276 257 282 295 266 332 255 375 237 398 220 369 210 335 197 306 203 272Z"/>
+                  <path d="M414 89 450 71 494 77 521 93 544 91 564 110 558 127 533 135 521 157 499 167 487 192 461 194 448 174 431 156 421 126Z"/>
+                  <path d="M468 197 500 195 530 211 542 246 531 276 514 306 496 350 475 342 467 309 451 278 445 247Z"/>
+                  <path d="M552 94 604 74 671 74 713 96 746 103 784 126 817 132 843 157 819 178 784 169 760 191 723 184 704 206 678 198 658 177 627 176 612 154 584 143 566 120Z"/>
+                  <path d="M736 236 765 226 800 241 820 263 810 284 786 294 761 275Z"/>
+                  <path d="M861 321 881 314 895 324 890 341 872 344Z"/>
+                </g>
+                <g id="map-links"></g><g id="map-markers"></g>
+              </svg>
+              <div class="map-scale"><span><i class="scale-dot teal-dot"></i> Locations</span><span><i class="scale-line"></i> Relationships</span></div>
+              <div class="map-empty" id="map-empty"><span class="empty-globe">◎</span><strong>Your global picture starts here</strong><span>Add locations or load the illustrative sample workspace.</span></div>
+            </div>
+            <div class="map-footer"><span id="map-caption">No geographic entities yet</span><button class="text-button" data-navigate="locations" type="button">View locations <span aria-hidden="true">→</span></button></div>
+          </section>
+
+          <section class="panel network-panel">
+            <div class="panel-heading"><div><div class="eyebrow">NETWORK INTELLIGENCE</div><h2>Relationship landscape</h2></div><span class="subtle-icon">⌘</span></div>
+            <div class="network-summary"><div><span class="network-number" id="network-link-count">0</span><span class="network-label">total links</span></div><div><span class="network-number" id="network-group-count">0</span><span class="network-label">connected groups</span></div></div>
+            <div class="mini-chart" id="relationship-breakdown"><div class="empty-inline">Relationship types will appear here.</div></div>
+            <div class="panel-divider"></div>
+            <div class="panel-subhead"><span>Most connected</span><button class="text-button" data-navigate="insights" type="button">Full insights →</button></div>
+            <div class="connected-list" id="top-connected"><div class="empty-inline">No connections recorded yet.</div></div>
+          </section>
+        </div>
+
+        <div class="bottom-grid">
+          <section class="panel recent-panel"><div class="panel-heading"><div><div class="eyebrow">WORKSPACE INDEX</div><h2>Recent locations</h2></div><button class="text-button" data-navigate="locations" type="button">See all →</button></div><div class="recent-list" id="recent-locations"><div class="empty-inline">Locations you add will appear here.</div></div></section>
+          <section class="panel quick-panel"><div class="panel-heading"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Build your workspace</h2></div><span class="subtle-icon">✳</span></div><p>Start with geographic entities, then add the relationships that give your map context.</p><div class="quick-actions"><button class="quick-action" id="quick-add-location" type="button"><span class="quick-symbol">＋</span><span><strong>Add a location</strong><small>Create a geographic entity</small></span><b>→</b></button><button class="quick-action" id="quick-add-relationship" type="button"><span class="quick-symbol violet">⌘</span><span><strong>Connect locations</strong><small>Record a relationship</small></span><b>→</b></button><button class="quick-action" id="export-button" type="button"><span class="quick-symbol amber">↓</span><span><strong>Export workspace</strong><small>Download a JSON backup</small></span><b>→</b></button></div></section>
+        </div>
+        <footer class="page-footer"><span>GRIS · Global Geographic Relationship Intelligence System</span><span>LOCAL-FIRST · YOUR DATA, YOUR WORKSPACE</span></footer>
+      </section>
+
+      <section class="page-view" id="view-locations" aria-labelledby="locations-title">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE / ENTITIES</div><h1 id="locations-title">Locations</h1><p class="page-subtitle">A structured index of the geographic entities in your workspace.</p></div><button class="button button-primary" id="locations-add-button" type="button">＋ Add location</button></div>
+        <div class="toolbar-panel"><div class="toolbar-title"><strong id="location-result-count">0 locations</strong><span>Search and review your geographic records.</span></div><div class="toolbar-controls"><select id="location-kind-filter" aria-label="Filter by location type"><option value="">All types</option><option value="city">City</option><option value="country">Country</option><option value="region">Region</option><option value="site">Site</option><option value="port">Port</option><option value="airport">Airport</option><option value="other">Other</option></select><input id="location-search" type="search" placeholder="Filter locations…" aria-label="Filter locations"></div></div>
+        <div class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>LOCATION</th><th>TYPE</th><th>COUNTRY / AREA</th><th>COORDINATES</th><th>TAGS</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="locations-table"><tr><td colspan="6" class="table-empty">No locations yet. Add one to begin.</td></tr></tbody></table></div></div>
+      </section>
+
+      <section class="page-view" id="view-relationships" aria-labelledby="relationships-title">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE / NETWORK</div><h1 id="relationships-title">Relationships</h1><p class="page-subtitle">Define the connections between locations and capture their context.</p></div><button class="button button-primary" id="relationships-add-button" type="button">＋ Add relationship</button></div>
+        <div class="toolbar-panel"><div class="toolbar-title"><strong id="relationship-result-count">0 relationships</strong><span>Connections are user-defined records, not inferred facts.</span></div><div class="toolbar-controls"><select id="relationship-kind-filter" aria-label="Filter by relationship type"><option value="">All relationship types</option><option value="trade">Trade</option><option value="transport">Transport</option><option value="collaboration">Collaboration</option><option value="proximity">Proximity</option><option value="shared-border">Shared border</option><option value="custom">Custom</option></select></div></div>
+        <div class="relationship-grid" id="relationship-cards"><div class="panel empty-panel"><span class="empty-globe">⌘</span><strong>No relationships recorded</strong><span>Add at least two locations to connect them.</span></div></div>
+      </section>
+
+      <section class="page-view" id="view-insights" aria-labelledby="insights-title">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE / ANALYSIS</div><h1 id="insights-title">Network insights</h1><p class="page-subtitle">Explore connectivity, network structure, and geographic proximity.</p></div><button class="button button-outline" id="insights-export-button" type="button">Export data ↓</button></div>
+        <div class="insight-metrics" id="insight-metrics"></div>
+        <div class="insight-grid"><section class="panel"><div class="panel-heading"><div><div class="eyebrow">NETWORK CENTRALITY</div><h2>Most connected locations</h2></div></div><div id="insight-top-connected" class="insight-list"></div></section><section class="panel"><div class="panel-heading"><div><div class="eyebrow">NETWORK COVERAGE</div><h2>Isolated locations</h2></div></div><div id="insight-isolated" class="insight-list"></div></section><section class="panel wide-panel"><div class="panel-heading"><div><div class="eyebrow">GEOSPATIAL PROXIMITY</div><h2>Nearest location pairs</h2></div><span class="panel-note">Great-circle distance · km</span></div><div id="nearest-pairs" class="nearest-list"></div></section></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="location-dialog" aria-labelledby="location-dialog-title">
+    <form id="location-form" class="modal-form">
+      <div class="modal-heading"><div><div class="eyebrow">GEOGRAPHIC ENTITY</div><h2 id="location-dialog-title">Add location</h2></div><button class="close-button" type="button" data-close="location-dialog" aria-label="Close dialog">×</button></div>
+      <label>Location name <input name="name" maxlength="120" required placeholder="e.g. New Delhi"></label>
+      <div class="form-grid"><label>Type<select name="kind"><option value="city">City</option><option value="country">Country</option><option value="region">Region</option><option value="site">Site</option><option value="port">Port</option><option value="airport">Airport</option><option value="other">Other</option></select></label><label>Country / area <input name="country" maxlength="80" placeholder="Optional"></label></div>
+      <div class="form-grid"><label>Latitude <input name="latitude" type="number" min="-90" max="90" step="any" required placeholder="-90 to 90"></label><label>Longitude <input name="longitude" type="number" min="-180" max="180" step="any" required placeholder="-180 to 180"></label></div>
+      <label>Tags <input name="tags" maxlength="200" placeholder="hub, research, logistics"><small>Comma-separated, up to 12 tags.</small></label>
+      <label>Notes <textarea name="notes" rows="3" maxlength="500" placeholder="Context for this location (optional)"></textarea></label>
+      <div class="modal-actions"><button class="button button-quiet" type="button" data-close="location-dialog">Cancel</button><button class="button button-primary" type="submit">Save location</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="relationship-dialog" aria-labelledby="relationship-dialog-title">
+    <form id="relationship-form" class="modal-form">
+      <div class="modal-heading"><div><div class="eyebrow">NETWORK CONNECTION</div><h2 id="relationship-dialog-title">Add relationship</h2></div><button class="close-button" type="button" data-close="relationship-dialog" aria-label="Close dialog">×</button></div>
+      <label>From location <select name="source_id" id="relationship-source" required></select></label>
+      <label>To location <select name="target_id" id="relationship-target" required></select></label>
+      <div class="form-grid"><label>Relationship type<select name="kind"><option value="trade">Trade</option><option value="transport">Transport</option><option value="collaboration">Collaboration</option><option value="proximity">Proximity</option><option value="shared-border">Shared border</option><option value="custom">Custom</option></select></label><label>Strength<select name="strength"><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Moderate</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select></label></div>
+      <label class="check-row"><input name="directed" type="checkbox"><span>Directed relationship <small>Direction runs from the source location to the target location.</small></span></label>
+      <label>Notes <textarea name="notes" rows="3" maxlength="500" placeholder="Evidence, source, or context (optional)"></textarea></label>
+      <div class="modal-actions"><button class="button button-quiet" type="button" data-close="relationship-dialog">Cancel</button><button class="button button-primary" type="submit">Save relationship</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

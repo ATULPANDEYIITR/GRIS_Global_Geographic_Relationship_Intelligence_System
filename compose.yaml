@@ -1,0 +1,20 @@
+services:
+  gris:
+    build: .
+    image: gris:1.0.0
+    container_name: gris-workspace
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - gris-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  gris-data:

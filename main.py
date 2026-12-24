@@ -1,10 +1,5 @@
-"""
-GRIS_Global_Geographic_Relationship_Intelligence_System
-"""
-
-def main():
-    print("Project initialized successfully.")
-
+"""Convenience entry point for the GRIS web workspace."""
+from gris.api import main
 
 if __name__ == "__main__":
     main()
