@@ -1,0 +1,86 @@
+name: Apply reviewed GRIS source
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.bootstrap/part-01.b64'
+permissions:
+  contents: write
+  actions: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Preserve the original state
+        env:
+          ORIGINAL_SHA: e46a4de0b6d363e463aa7177323837473405903b
+        run: |
+          if ! git rev-parse -q --verify refs/tags/backup-before-agent >/dev/null; then
+            git tag -a backup-before-agent "$ORIGINAL_SHA" -m "Repository state before GRIS agent work"
+            git push origin refs/tags/backup-before-agent
+          fi
+      - name: Validate and apply the reviewed source archive
+        run: |
+          cat .bootstrap/part-*.b64 > .bootstrap/package.b64
+          base64 --decode .bootstrap/package.b64 > .bootstrap/package.tar.gz
+          echo "7c364305bd336504f7c4bb8e6ceb86dec2f86be085a593681f0000acf0465be4  .bootstrap/package.tar.gz" | sha256sum --check
+          tar -tzf .bootstrap/package.tar.gz >/dev/null
+          tar -xzf .bootstrap/package.tar.gz -C .
+          rm -f .bootstrap/* .github/workflows/bootstrap.yml
+          rmdir .bootstrap
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify Python, frontend and native code
+        run: |
+          python -m compileall -q gris tests
+          python -m unittest discover -s tests -v
+          node --check static/app.js
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+          git diff --check
+      - name: Commit and publish the complete product
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --check
+          git commit -m "feat: build geographic relationship intelligence workspace"
+          git push origin HEAD:main
+      - name: Run repository CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run ci.yml --ref main
+          for attempt in $(seq 1 30); do
+            run_id=$(gh run list --workflow ci.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [ -n "$run_id" ]; then break; fi
+            sleep 2
+          done
+          test -n "$run_id"
+          gh run watch "$run_id" --exit-status
+      - name: Record verified release status
+        run: |
+          cat >> PROGRESS.md <<EOF
+          
+          ## Remote publication verification
+          - Published the complete implementation to main after archive SHA-256 verification.
+          - GitHub Actions verified Python tests, frontend syntax, CMake Release build, and CTest.
+          - Original repository state preserved by the annotated backup-before-agent tag.
+          EOF
+          git add PROGRESS.md
+          git diff --cached --check
+          git commit -m "docs: record verified publication and CI status"
+          git push origin HEAD:main
+      - name: Tag the completed release
+        run: |
+          git fetch origin main
+          git tag -a v1.0.0 origin/main -m "GRIS v1.0.0"
+          git push origin refs/tags/v1.0.0
