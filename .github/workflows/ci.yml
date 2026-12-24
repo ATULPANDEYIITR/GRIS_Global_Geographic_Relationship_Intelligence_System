@@ -28,7 +28,7 @@ jobs:
       - name: Run unit and API integration tests
         run: python -m unittest discover -s tests -v
       - name: Check frontend JavaScript syntax
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
       - run: node --check static/app.js
